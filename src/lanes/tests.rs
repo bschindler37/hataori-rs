@@ -758,7 +758,10 @@ mod rayon_lanes {
     }
 }
 
-#[cfg(all(feature = "rayon", any(feature = "mpi", feature = "rsmpi-rt")))]
+#[cfg(all(
+    feature = "rayon",
+    any(feature = "mpi", feature = "rsmpi-rt", feature = "rsmpi-native")
+))]
 mod batch {
     use super::super::batch::{
         idle_backoff, run_lane, LocalBatch, LocalBatchOutcome, LocalBatchResult, LocalQueue,

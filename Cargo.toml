@@ -15,6 +15,9 @@ default = []
 rayon = ["dep:rayon", "dep:libc"]
 mpi = ["dep:mpi-upstream", "dep:serde", "dep:bincode"]
 rsmpi-rt = ["dep:mpi-runtime", "dep:serde", "dep:bincode"]
+# rsmpi-rt from crates.io with the native backend: binds the libmpi the host process already
+# loaded (no MPItrampoline). Mutually exclusive with `mpi` and `rsmpi-rt`. Linux only for now.
+rsmpi-native = ["dep:mpi-native", "dep:serde", "dep:bincode"]
 bitcode = ["dep:bitcode"]
 tenferro = ["dep:tenferro-tensor"]
 runtime = ["dep:hataori-runtime", "dep:hataori-algorithms"]
@@ -23,6 +26,7 @@ runtime = ["dep:hataori-runtime", "dep:hataori-algorithms"]
 rayon = { version = "1.10", optional = true }
 mpi-upstream = { package = "mpi", version = "=0.8.1", default-features = false, optional = true }
 mpi-runtime = { package = "mpi", git = "https://github.com/tensor4all/rsmpi-rt", rev = "6db6a2d6f96115b17c9a925e53ce719797c15dbb", default-features = false, features = ["mpi-rt-sys-backend"], optional = true }
+mpi-native = { package = "rsmpi-rt", version = "=0.9.0", default-features = false, features = ["mpi-native-sys-backend"], optional = true }
 serde = { version = "1", features = ["derive"], optional = true }
 bincode = { version = "2", default-features = false, features = ["serde", "std"], optional = true }
 bitcode = { version = "0.6", default-features = false, features = ["serde", "std"], optional = true }
@@ -75,6 +79,14 @@ required-features = ["tenferro"]
 [[example]]
 name = "rsmpi_rt_placement_smoke"
 required-features = ["rsmpi-rt"]
+
+[[example]]
+name = "rsmpi_native_pmap_smoke"
+required-features = ["rsmpi-native"]
+
+[[example]]
+name = "rsmpi_native_placement_smoke"
+required-features = ["rsmpi-native"]
 
 [[example]]
 name = "rayon_mandelbrot"

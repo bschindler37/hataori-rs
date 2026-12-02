@@ -10,7 +10,10 @@
 //! that Hataori stays the scheduler while the adapter keeps ownership of its
 //! pool and lane resources.
 
-#[cfg(all(feature = "rayon", any(feature = "mpi", feature = "rsmpi-rt")))]
+#[cfg(all(
+    feature = "rayon",
+    any(feature = "mpi", feature = "rsmpi-rt", feature = "rsmpi-native")
+))]
 pub(crate) mod batch;
 
 use crate::domain::DomainBusy;

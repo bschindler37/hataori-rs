@@ -4,7 +4,7 @@
 
 ## Conventions you must know before writing code
 
-- **No default features.** Enable exactly the backends you use: `rayon` (rank-local thread pool), `mpi` (link-time rsmpi), or `rsmpi-rt` (MPIABI runtime loading). `mpi` and `rsmpi-rt` expose the same API and are mutually exclusive; enabling both is a compile error.
+- **No default features.** Enable exactly the backends you use: `rayon` (rank-local thread pool), `mpi` (link-time rsmpi), `rsmpi-rt` (MPIABI runtime loading), or `rsmpi-native` (rsmpi-rt 0.9 binding the host's already-loaded libmpi; Linux only). The three MPI backends expose the same API and are mutually exclusive; enabling two is a compile error.
 - **One contract for every model.** Input is a `Vec<T>`, output is a `Vec<U>` in the same order; every call is synchronous; the callback returns `Result<U, E>` with `E: Display`, and the first error is reported with its zero-based index (`MapError::index()`) or, for `pmap`, a `PmapErrorKind` plus a converged error `key()`.
 - **Entry point follows the feature set.** `hataori::map` (serial, no bounds beyond `Display`), `hataori::map_in` on a Rayon `Domain` (`rayon`), and `hataori::pmap` (`mpi`/`rsmpi-rt`; hybrid when `rayon` is also enabled).
 - **`pmap` is a collective.** Every rank calls it in the same order with the same communicator and `PmapOptions`; only `options.root` supplies `Some(items)` and receives `Some(results)`, every other rank passes `None` and receives `None`. Items and results cross rank boundaries, so `T` and `U` must be serde-serializable.
