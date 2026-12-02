@@ -1,8 +1,8 @@
 //! Hataori: local data parallelism and an optional long-lived distributed runtime.
 
-#[cfg(any(feature = "mpi", feature = "rsmpi-rt"))]
+#[cfg(any(feature = "mpi", feature = "rsmpi-rt", feature = "rsmpi-native"))]
 mod codec;
-#[cfg(any(feature = "mpi", feature = "rsmpi-rt"))]
+#[cfg(any(feature = "mpi", feature = "rsmpi-rt", feature = "rsmpi-native"))]
 #[allow(
     dead_code,
     reason = "slice A transport primitive; #16 item 3 adapters and the pmap callers land later"
@@ -13,15 +13,15 @@ mod lanes;
 #[cfg(feature = "rayon")]
 mod local;
 mod map;
-#[cfg(any(feature = "mpi", feature = "rsmpi-rt"))]
+#[cfg(any(feature = "mpi", feature = "rsmpi-rt", feature = "rsmpi-native"))]
 mod mpi_check;
-#[cfg(any(feature = "mpi", feature = "rsmpi-rt"))]
+#[cfg(any(feature = "mpi", feature = "rsmpi-rt", feature = "rsmpi-native"))]
 mod placement;
-#[cfg(any(feature = "mpi", feature = "rsmpi-rt"))]
+#[cfg(any(feature = "mpi", feature = "rsmpi-rt", feature = "rsmpi-native"))]
 mod pmap;
-#[cfg(any(feature = "mpi", feature = "rsmpi-rt"))]
+#[cfg(any(feature = "mpi", feature = "rsmpi-rt", feature = "rsmpi-native"))]
 mod scheduler;
-#[cfg(any(feature = "mpi", feature = "rsmpi-rt"))]
+#[cfg(any(feature = "mpi", feature = "rsmpi-rt", feature = "rsmpi-native"))]
 mod wire;
 
 #[cfg(feature = "rayon")]
@@ -59,24 +59,33 @@ pub use lanes::{map_in_lanes, LaneControl, LaneExecutorError, Lanes, LanesError,
 #[cfg(feature = "rayon")]
 pub use local::{map_in, RayonLanes, RayonLanesError};
 pub use map::{map, MapError};
-#[cfg(any(feature = "mpi", feature = "rsmpi-rt"))]
+#[cfg(any(feature = "mpi", feature = "rsmpi-rt", feature = "rsmpi-native"))]
 pub use placement::{broadcast, gather, scatter, PlacementError, PlacementErrorKind};
 #[cfg(all(
     feature = "rayon",
-    any(feature = "mpi", feature = "rsmpi-rt"),
+    any(feature = "mpi", feature = "rsmpi-rt", feature = "rsmpi-native"),
     not(feature = "runtime")
 ))]
 pub use pmap::pmap_lanes;
-#[cfg(all(any(feature = "mpi", feature = "rsmpi-rt"), not(feature = "runtime")))]
+#[cfg(all(
+    any(feature = "mpi", feature = "rsmpi-rt", feature = "rsmpi-native"),
+    not(feature = "runtime")
+))]
 pub use pmap::{pmap, PmapOptions};
-#[cfg(any(feature = "mpi", feature = "rsmpi-rt"))]
+#[cfg(any(feature = "mpi", feature = "rsmpi-rt", feature = "rsmpi-native"))]
 pub use pmap::{PmapError, PmapErrorKind};
 
 #[cfg(all(feature = "mpi", feature = "rsmpi-rt"))]
 compile_error!("hataori: features `mpi` and `rsmpi-rt` are mutually exclusive");
 
-#[cfg(all(feature = "bitcode", not(any(feature = "mpi", feature = "rsmpi-rt"))))]
-compile_error!("hataori: the `bitcode` payload codec needs `mpi` or `rsmpi-rt`");
+#[cfg(all(feature = "rsmpi-native", any(feature = "mpi", feature = "rsmpi-rt")))]
+compile_error!("hataori: feature `rsmpi-native` excludes `mpi` and `rsmpi-rt`");
+
+#[cfg(all(
+    feature = "bitcode",
+    not(any(feature = "mpi", feature = "rsmpi-rt", feature = "rsmpi-native"))
+))]
+compile_error!("hataori: the `bitcode` payload codec needs `mpi`, `rsmpi-rt` or `rsmpi-native`");
 
 #[cfg(all(feature = "mpi", not(feature = "rsmpi-rt")))]
 #[allow(unused_imports)]
@@ -85,3 +94,10 @@ use mpi_upstream as mpi_backend;
 #[cfg(all(feature = "rsmpi-rt", not(feature = "mpi")))]
 #[allow(unused_imports)]
 use mpi_runtime as mpi_backend;
+
+#[cfg(all(
+    feature = "rsmpi-native",
+    not(any(feature = "mpi", feature = "rsmpi-rt"))
+))]
+#[allow(unused_imports)]
+use mpi_native as mpi_backend;

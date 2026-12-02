@@ -29,7 +29,7 @@ scripts/check-tutorial-examples.sh "$mpi_rt_lib"
 scripts/check-bounded-run.sh
 
 cargo fmt --check
-for features in '' rayon mpi mpi,rayon mpi,bitcode rsmpi-rt rsmpi-rt,rayon; do
+for features in '' rayon mpi mpi,rayon mpi,bitcode rsmpi-rt rsmpi-rt,rayon rsmpi-native rsmpi-native,rayon; do
     if [[ -z $features ]]; then
         args=(--no-default-features)
     else
@@ -58,6 +58,13 @@ if cargo check --no-default-features --features mpi,rsmpi-rt > /tmp/hataori-both
     exit 1
 fi
 grep -q 'mutually exclusive' /tmp/hataori-both-features.log
+for pair in mpi,rsmpi-native rsmpi-rt,rsmpi-native; do
+    if cargo check --no-default-features --features "$pair" > /tmp/hataori-native-features.log 2>&1; then
+        printf 'check-core: %s compiled although rsmpi-native excludes it\n' "$pair" >&2
+        exit 1
+    fi
+    grep -q 'rsmpi-native` excludes' /tmp/hataori-native-features.log
+done
 
 scripts/check-mpi-call-boundaries.py
 # The compile-boundary probes build throwaway crates without a lockfile, so they

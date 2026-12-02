@@ -65,8 +65,9 @@ Hataori has no default dependencies. Optional execution backends are selected ex
 | `rayon` | rank-local thread parallelism |
 | `mpi` | upstream rsmpi with a build/link-time MPI implementation |
 | `rsmpi-rt` | [rsmpi-rt](https://github.com/tensor4all/rsmpi-rt) with MPIABI runtime loading |
+| `rsmpi-native` | [rsmpi-rt](https://crates.io/crates/rsmpi-rt) 0.9 with the native backend: binds the libmpi the host process already loaded (Linux only) |
 
-`mpi` and `rsmpi-rt` expose the same Hataori API and are mutually exclusive. The `rsmpi-rt` feature supports build environments without MPI headers, a C compiler, or libclang and can share the MPI runtime used by MPI.jl or mpi4py.
+`mpi`, `rsmpi-rt` and `rsmpi-native` expose the same Hataori API and are mutually exclusive. The `rsmpi-rt` feature supports build environments without MPI headers, a C compiler, or libclang and can share the MPI runtime used by MPI.jl or mpi4py. `rsmpi-native` needs no MPIwrapper: inside a host that already loaded MPI (MPI.jl's default MPICH_jll, a system MPICH or Open MPI) it binds that library; a standalone program loads `MPI_NATIVE_LIB` or a default soname. It is Linux only for now (the detection walks the loaded objects with `dl_iterate_phdr`); on other platforms it builds and reports an error at initialization.
 
 The non-publishable `hataori-tenferro` workspace adapter runs Hataori lanes over
 caller-held tenferro engines: the caller builds one engine per lane, and
@@ -105,6 +106,14 @@ mpiexec -n 4 target/debug/examples/mpi_placement_smoke && echo "placement smoke 
 ```bash
 cargo build --example rsmpi_rt_pmap_smoke --no-default-features --features rsmpi-rt,rayon
 MPI_RT_LIB=/absolute/path/to/libmpiwrapper.so mpiexec -n 4 target/debug/examples/rsmpi_rt_pmap_smoke && echo "pmap smoke OK"
+```
+
+### Native-handle MPI backend (`rsmpi-native`, Linux)
+
+```bash
+cargo build --example rsmpi_native_pmap_smoke --no-default-features --features rsmpi-native,rayon
+mpiexec -n 4 target/debug/examples/rsmpi_native_pmap_smoke && echo "pmap smoke OK"
+# optional: MPI_NATIVE_LIB=/path/to/libmpi.so.12 to choose the library of a standalone run
 ```
 
 ## Developer guide: working on the documentation
